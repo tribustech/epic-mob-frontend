@@ -96,7 +96,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           lowPrice: Math.min(...priced.map((v) => v.finalPrice as number)),
           highPrice: Math.max(...priced.map((v) => v.finalPrice as number)),
           offerCount: priced.length,
+          url: `${SITE_URL}/magazin/${slug}`,
+          // orderable now; delivery and assembly in 4–6 weeks (DELIVERY_TEXT)
+          availability: "https://schema.org/InStock",
+          itemCondition: "https://schema.org/NewCondition",
+          seller: { "@type": "Organization", name: BRAND, url: SITE_URL },
+          // the running offer's end, so Google does not show the reduced price after it
+          ...(item.offer ? { priceValidUntil: item.offer.until } : {}),
+          // made to the client's choices: no 14-day withdrawal (OUG 34/2014 art. 16 lit. c, /termeni-si-conditii §8)
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "RO",
+            returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+            merchantReturnLink: `${SITE_URL}/termeni-si-conditii`,
+          },
         },
+        // no aggregateRating / review: the shop has no product reviews yet, and Google forbids made-up ones
       }
     : null;
   const breadcrumbJsonLd = buildBreadcrumbSchema([
