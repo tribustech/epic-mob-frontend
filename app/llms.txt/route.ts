@@ -2,6 +2,8 @@ import { business, SITE_URL } from "@/lib/business-data";
 import { materials } from "@/lib/materials-data";
 import { portfolioRooms } from "@/lib/portfolio-data";
 import { faqItems } from "@/lib/faq-data";
+import { ALL_SERVICE_PAGES } from "@/lib/content/services";
+import { BLOG_ARTICLES } from "@/lib/content/blog";
 import { WARRANTY_YEARS } from "@/lib/legal";
 import { DELIVERY_TEXT, SHOP_CATEGORIES, SHOP_PRODUCTS } from "@/lib/shop/products";
 
@@ -30,7 +32,10 @@ Epic Mob (${business.displayName}) este un atelier românesc de mobilier la coma
 feronerie Blum, montaj inclus, contract și factură.
 
 ## Servicii
-${business.services.map((s) => `- ${s}`).join("\n")}
+${ALL_SERVICE_PAGES.map((s) => `- [${s.name}](${SITE_URL}${s.path}): ${s.description}`).join("\n")}
+
+## Blog
+${BLOG_ARTICLES.map((a) => `- [${a.title}](${SITE_URL}/blog/${a.slug}): ${a.description}`).join("\n")}
 
 ## De ce Epic Mob
 - Consultanță și proiectare 3D incluse

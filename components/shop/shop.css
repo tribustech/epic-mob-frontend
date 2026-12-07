@@ -2642,3 +2642,14 @@
   line-height: 1.4;
   color: var(--shop-muted);
 }
+
+/* „Despre model" on the product page (lib/shop/description.ts) */
+.shop-story {
+  margin-top: 3rem;
+  max-width: 48rem;
+}
+.shop-story p {
+  margin-top: 0.8rem;
+  line-height: 1.7;
+  color: var(--mocha-72);
+}

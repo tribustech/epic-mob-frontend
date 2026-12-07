@@ -14,6 +14,7 @@ import { ROOM_LABELS, SHOP_CATEGORIES, SHOP_PRODUCTS, colourCountText, pictureOf
 import { BOARDS_PAGE, DECOR_NOTE, HARDWARE_PAGE, constructionSpec } from "@/lib/shop/specs";
 import { getShopItems, getShopProduct } from "@/lib/shop/server";
 import { categoryLandingOf, roomLandingOf } from "@/lib/shop/landing";
+import { productStory } from "@/lib/shop/description";
 
 export const revalidate = 600;
 
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const product = productBySlug(slug);
   if (!product) return {};
   const title = `${product.preset.name} | Magazin ${BRAND}`;
-  const description = `${product.preset.tagline} ${colourCountText(product.paletteIds.length)}, cu montaj inclus și garanție 5 ani.`;
+  const description = `${product.preset.tagline} ${sizeText(product.preset)}. ${colourCountText(product.paletteIds.length)}, cu montaj inclus și garanție 5 ani.`;
   return {
     title: { absolute: title },
     description,
@@ -80,13 +81,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const construction = constructionSpec(product.preset);
   const blumAt = construction.findIndex((f) => BLUM.test(f));
 
+  const story = productStory(product);
   const priced = item.variants.filter((v) => v.finalPrice != null);
   const jsonLd = priced.length
     ? {
         "@context": "https://schema.org",
         "@type": "Product",
         name: item.name,
-        description: item.tagline,
+        description: story.join(" "),
         brand: { "@type": "Brand", name: BRAND },
         url: `${SITE_URL}/magazin/${slug}`,
         ...(item.photo ? { image: `${SITE_URL}${item.photo}` } : {}),
@@ -145,6 +147,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </nav>
 
         <ProductView item={item} scenes={scenes} configs={configs} widths={widths} fronts={fronts} />
+
+        <section className="shop-story" aria-labelledby="despre-model">
+          <h2 id="despre-model" className="shop-details__title">
+            Despre model
+          </h2>
+          {story.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </section>
 
         <section className="shop-details">
           <div>
