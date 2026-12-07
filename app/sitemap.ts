@@ -5,6 +5,8 @@ import { materialSlugs } from "@/lib/materials-data";
 import { MIN_LANDING_PRODUCTS, categoryLandings, onLanding, roomLandings } from "@/lib/shop/landing";
 import { productBySlug } from "@/lib/shop/products";
 import { availableProductSlugs } from "@/lib/shop/server";
+import { ALL_SERVICE_PAGES } from "@/lib/content/services";
+import { BLOG_ARTICLES } from "@/lib/content/blog";
 
 // the shop part follows the CRM catalog (a kitchen page opens only once the CRM prices kitchens)
 export const revalidate = 600;
@@ -62,5 +64,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-  return [...staticRoutes, ...landingRoutes, ...shopRoutes, ...portfolioRoutes, ...materialRoutes];
+  // custom-work service pages and kitchen styles
+  const serviceRoutes: MetadataRoute.Sitemap = ALL_SERVICE_PAGES.map((s) => ({
+    url: `${SITE_URL}${s.path}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: s.parent ? 0.8 : 0.9,
+  }));
+
+  const blogRoutes: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
+    ...BLOG_ARTICLES.map((a) => ({
+      url: `${SITE_URL}/blog/${a.slug}`,
+      lastModified: new Date(`${a.updated ?? a.published}T12:00:00Z`),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
+
+  return [...staticRoutes, ...serviceRoutes, ...landingRoutes, ...shopRoutes, ...portfolioRoutes, ...materialRoutes, ...blogRoutes];
 }
