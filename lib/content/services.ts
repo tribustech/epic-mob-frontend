@@ -76,7 +76,7 @@ export const PROCESS_STEPS: { title: string; text: string }[] = [
 ];
 
 const COMMON_INCLUDES = [
-  "Consultanță și măsurători, fără cost",
+  "Consultanță gratuită, măsurători gratuite în București",
   "Proiect 3D înainte de semnare",
   "Feronerie Blum cu închidere lină",
   "Transport și montaj incluse în preț",
@@ -187,7 +187,7 @@ export const SERVICE_PAGES: ServicePage[] = [
       },
     ],
     includes: [
-      "Releveu și proiect 3D, gratuit",
+      "Proiect 3D gratuit, măsurători gratuite în București",
       "Corpuri din PAL de 18 mm, cant ABS pe toate muchiile",
       "Sertare pe glisiere Blum cu închidere lină",
       "Decupaje pentru chiuvetă și plită",
@@ -256,7 +256,7 @@ export const SERVICE_PAGES: ServicePage[] = [
       },
     ],
     includes: [
-      "Măsurători și proiect 3D, gratuit",
+      "Proiect 3D gratuit, măsurători gratuite în București",
       "Interior împărțit după ce ai de depozitat",
       "Sertare pe glisiere Blum TANDEM cu închidere lină",
       "Uși glisante, batante, cu oglindă sau din sticlă",
@@ -397,7 +397,7 @@ export const SERVICE_PAGES: ServicePage[] = [
       },
     ],
     includes: [
-      "Măsurători și proiect 3D, gratuit",
+      "Proiect 3D gratuit, măsurători gratuite în București",
       "Plăci potrivite pentru umezeală, canturi sigilate",
       "Decupaj pentru lavoar și sifon",
       "Sertare pe glisiere Blum TANDEM cu închidere lină",
@@ -425,12 +425,12 @@ export const SERVICE_PAGES: ServicePage[] = [
     h1: "Mobilă la comandă în București și Ilfov",
     title: "Mobilă la comandă București: bucătării, dressinguri, living | Epic Mob",
     description:
-      "Mobilă la comandă în București și Ilfov: bucătării, dressinguri, living și baie, proiectate 3D, cu feronerie Blum, montaj inclus și garanție 5 ani. Consultanță și măsurători gratuite.",
+      "Mobilă la comandă în București și Ilfov: bucătării, dressinguri, living și baie, proiectate 3D, cu feronerie Blum, montaj inclus și garanție 5 ani. Consultanță gratuită, măsurători gratuite în București.",
     eyebrow: "Atelier · București",
     serviceType: "Mobilă la comandă",
     intro: [
       "Facem mobilă la comandă pentru apartamente și case din București și Ilfov: bucătării, dressinguri, living, dormitor și baie, desenate pe măsurile tale și montate de echipa noastră.",
-      "Pentru proiectele din București venim la măsurători, discutăm pe loc materialele și pregătim proiectul 3D și oferta detaliată.",
+      "În București venim gratuit la măsurători, discutăm pe loc materialele și pregătim proiectul 3D și oferta detaliată. În Ilfov și în restul țării venim și noi, cu un cost de deplasare stabilit dinainte.",
     ],
     sections: [
       {
@@ -442,7 +442,7 @@ export const SERVICE_PAGES: ServicePage[] = [
       {
         heading: "Cum lucrăm",
         paragraphs: [
-          "După o discuție gratuită venim la măsurători, desenăm totul în 3D și primești oferta pe corpuri. Semnăm contractul, iar livrarea și montajul vin în 4–6 săptămâni. Lucrăm și în restul țării, cu proiectare la distanță.",
+          "După o discuție gratuită venim la măsurători (gratuit în București), desenăm totul în 3D și primești oferta pe corpuri. Semnăm contractul, iar livrarea și montajul vin în 4–6 săptămâni. Lucrăm și în restul țării, cu proiectare la distanță.",
         ],
       },
     ],
@@ -452,11 +452,11 @@ export const SERVICE_PAGES: ServicePage[] = [
     faq: [
       {
         question: "Veniți la măsurători în Ilfov?",
-        answer: "Da, venim în București și în Ilfov. Pentru restul țării, putem lucra pe baza măsurilor și pozelor trimise de tine, apoi verificăm la montaj.",
+        answer: "Da, venim în Ilfov și oriunde în țară, cu un cost de deplasare pe care ți-l spunem dinainte. Poți să ne trimiți și tu măsurile și pozele, iar noi le verificăm înainte de producție.",
       },
       {
         question: "Măsurătorile se plătesc?",
-        answer: "Nu. Consultanța și măsurătorile sunt gratuite, iar oferta o primești fără obligații.",
+        answer: "În București, nu: consultanța și măsurătorile sunt gratuite, iar oferta o primești fără obligații. În afara Bucureștiului, deplasarea se plătește, iar costul îl afli dinainte.",
       },
     ],
     articles: ["etapele-unei-comenzi-de-mobila-la-comanda", "cum-masori-pentru-mobila-la-comanda"],

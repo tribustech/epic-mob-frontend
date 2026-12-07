@@ -254,7 +254,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         heading: "Ce facem noi după",
         paragraphs: [
-          "Cu măsurile și pozele tale desenăm proiectul 3D și pregătim oferta. Înainte de producție verificăm măsurile, ca mobila să intre la milimetru. Dacă ești în București sau Ilfov, putem veni noi direct la măsurători.",
+          "Cu măsurile și pozele tale desenăm proiectul 3D și pregătim oferta. Înainte de producție verificăm măsurile, ca mobila să intre la milimetru. Dacă vrei, venim noi la măsurători: gratuit în București, iar în Ilfov și în restul țării cu un cost de deplasare pe care îl afli dinainte.",
         ],
       },
     ],
