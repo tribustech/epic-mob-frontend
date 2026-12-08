@@ -1,4 +1,4 @@
-import type { ResolvedPalette } from "@/lib/atelier/palettes";
+import { frontsAreRibbed, type ResolvedPalette } from "@/lib/atelier/palettes";
 import type { LayoutPreset } from "@/lib/atelier/presets";
 import type { AtelierCatalog, AtelierMaterial } from "@/lib/atelier/types";
 
@@ -25,7 +25,7 @@ export function carcassSpec(palette: ResolvedPalette, catalog: AtelierCatalog): 
 /** The doors / drawer fronts of one colour. */
 export function frontSpec(palette: ResolvedPalette, catalog: AtelierCatalog): string {
   const f = palette.fronts;
-  if (f.kind === "MDF_VOPSIT") return `MDF vopsit${f.ralCode ? ` ${f.ralCode}` : ""}, mat`;
+  if (f.kind === "MDF_VOPSIT") return `MDF vopsit${frontsAreRibbed(catalog, f) ? " riflat" : ""}${f.ralCode ? ` ${f.ralCode}` : ""}, mat`;
   const list = f.kind === "MDF_MELAMINAT" ? catalog.fronts.MDF_MELAMINAT : catalog.fronts.PAL;
   const m = list.find((x) => x.id === f.materialId) ?? catalog.carcass.find((x) => x.id === f.materialId);
   return `${f.kind === "MDF_MELAMINAT" ? "MDF melaminat" : "PAL melaminat"} 18 mm${decorOf(m)}`;

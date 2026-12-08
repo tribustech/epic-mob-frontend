@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { carcassLook, frontLook, type MaterialLook } from "@/components/atelier/material-look";
 import { crmFetch, getAtelierCatalog } from "@/lib/atelier/crm";
-import { frontOptions, materialOfKind, type FrontMaterial } from "@/lib/atelier/front-materials";
+import { frontOptions, materialOfFronts, type FrontMaterial } from "@/lib/atelier/front-materials";
 import { handleUnavailable, hasHandledFronts, usesFronts } from "@/lib/atelier/handles";
 import { followUps } from "@/lib/atelier/house-rules";
 import { resolvePalettes, type ResolvedPalette } from "@/lib/atelier/palettes";
@@ -96,7 +96,7 @@ export function frontVariants(
   base: AtelierConfig = variantConfig(product, palette, catalog),
 ): { option: ShopFrontOption; config: AtelierConfig | null }[] {
   if (!usesFronts(base)) return [];
-  const native = materialOfKind(palette.fronts.kind);
+  const native = materialOfFronts(catalog, palette.fronts);
   return frontOptions(catalog, palette.fronts, base.handle?.type ?? null).map((o) => {
     const config = !o.fronts ? null : o.native ? base : variantConfig(product, { ...palette, fronts: o.fronts }, catalog);
     const option: ShopFrontOption = {
@@ -274,7 +274,7 @@ export async function priceShopLine(slug: string, key: string, catalog: AtelierC
   const palette = palettes.find((p) => p.id === paletteId);
   if (!product || !palette || !product.paletteIds.includes(paletteId) || !presetAvailable(product.preset, catalog)) return null;
   let base = variantConfig(product, palette, catalog);
-  const native = materialOfKind(palette.fronts.kind);
+  const native = materialOfFronts(catalog, palette.fronts);
   const front = asked && asked !== native ? asked : null;
   if (front) {
     const other = frontVariants(product, palette, catalog, base).find((v) => v.option.material === front);

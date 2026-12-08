@@ -25,7 +25,7 @@ export function publicCatalog(catalog: AtelierCatalog): AtelierCatalog {
     fronts: {
       PAL: (catalog.fronts?.PAL ?? []).map(material),
       MDF_MELAMINAT: (catalog.fronts?.MDF_MELAMINAT ?? []).map(material),
-      MDF_VOPSIT: (catalog.fronts?.MDF_VOPSIT ?? []).map((m) => ({ id: m.id, name: m.name })),
+      MDF_VOPSIT: (catalog.fronts?.MDF_VOPSIT ?? []).map((m) => ({ id: m.id, name: m.name, ...(typeof m.shape === "string" && m.shape ? { shape: m.shape } : {}) })),
     },
     ral: (catalog.ral ?? []).map((r) => ({ code: r.code, name: r.name, hex: r.hex })),
     // only the handle types this site knows how to show

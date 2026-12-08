@@ -49,10 +49,28 @@ const catalog: AtelierCatalog = {
 const id = (code: string, list: AtelierMaterial[]) => list.find((m) => m.decorCode === code)!.id;
 const by = (options: FrontOption[], m: string) => options.find((o) => o.material === m)!;
 
+test("ribbed painted fronts: offered only when the CRM has a ribbed model, same RAL as flat paint", () => {
+  const ribbedCatalog: AtelierCatalog = {
+    ...catalog,
+    fronts: { ...catalog.fronts, MDF_VOPSIT: [{ id: "plan", name: "Drept (neted)", shape: "PLAN" }, { id: "r3", name: "Riflat R3", shape: "RIFLAJ" }] },
+  };
+  const options = frontOptions(ribbedCatalog, { kind: "PAL", materialId: id("W1000 ST9", PAL) });
+  assert.deepEqual(options.map((o) => o.material), ["PAL", "AGT", "VOPSIT", "RIFLAT"]);
+  assert.equal(by(options, "VOPSIT").fronts?.modelId, "plan");
+  assert.equal(by(options, "RIFLAT").fronts?.modelId, "r3");
+  assert.equal(by(options, "RIFLAT").fronts?.ralCode, by(options, "VOPSIT").fronts?.ralCode);
+  assert.equal(FRONT_INFO.RIFLAT.label, "MDF vopsit riflat");
+  assert.equal(frontMaterialFromSlug("riflat"), "RIFLAT");
+  // painted palette drawn ribbed: RIFLAT is its own board, flat paint is the other one
+  const fromRibbed = frontOptions(ribbedCatalog, { kind: "MDF_VOPSIT", modelId: "r3", ralCode: "RAL 9016" });
+  assert.equal(by(fromRibbed, "RIFLAT").native, true);
+  assert.equal(by(fromRibbed, "VOPSIT").fronts?.modelId, "plan");
+});
+
 test("fronts: always the three boards, cheapest first, the palette's own marked native", () => {
   const options = frontOptions(catalog, { kind: "PAL", materialId: id("W1000 ST9", PAL) });
   assert.deepEqual(options.map((o) => o.material), ["PAL", "AGT", "VOPSIT"]);
-  assert.deepEqual(FRONT_MATERIALS, ["PAL", "AGT", "VOPSIT"]);
+  assert.deepEqual(FRONT_MATERIALS, ["PAL", "AGT", "VOPSIT", "RIFLAT"]);
   assert.equal(by(options, "PAL").native, true);
   assert.deepEqual(by(options, "PAL").fronts, { kind: "PAL", materialId: id("W1000 ST9", PAL) });
   assert.equal(options.filter((o) => o.native).length, 1);

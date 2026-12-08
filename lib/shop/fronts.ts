@@ -10,7 +10,7 @@ import { FRONT_MATERIALS, type FrontMaterial } from "../atelier/front-materials"
 const SEP = "~";
 
 /** The word used in keys and in ?fronturi= links. */
-export const FRONT_SLUG: Record<FrontMaterial, string> = { PAL: "pal", AGT: "agt", VOPSIT: "vopsit" };
+export const FRONT_SLUG: Record<FrontMaterial, string> = { PAL: "pal", AGT: "agt", VOPSIT: "vopsit", RIFLAT: "riflat" };
 
 export function frontMaterialFromSlug(slug: string | null | undefined): FrontMaterial | null {
   if (!slug) return null;
@@ -46,6 +46,11 @@ export const FRONT_INFO: Record<FrontMaterial, { label: string; blurb: string; h
   VOPSIT: {
     label: "MDF vopsit",
     blurb: "Vopsit mat pe față și pe muchii, într-un singur ton, fără cant.",
+    href: "/materiale/mdf-vopsit",
+  },
+  RIFLAT: {
+    label: "MDF vopsit riflat",
+    blurb: "MDF vopsit mat, cu caneluri verticale frezate pe toată fața ușii.",
     href: "/materiale/mdf-vopsit",
   },
 };

@@ -108,7 +108,7 @@ export interface AtelierPriceResult { sellPrice: number | null; errors: AtelierI
 export interface AtelierMaterial { id: string; name: string; decorCode: string | null; brand: string | null; imageUrl: string | null }
 export interface AtelierCatalog {
   carcass: AtelierMaterial[];                                   // PAL + MDF melaminat cu preț
-  fronts: { PAL: AtelierMaterial[]; MDF_MELAMINAT: AtelierMaterial[]; MDF_VOPSIT: { id: string; name: string }[] };
+  fronts: { PAL: AtelierMaterial[]; MDF_MELAMINAT: AtelierMaterial[]; MDF_VOPSIT: { id: string; name: string; /** PLAN | RIFLAJ | CLASIC | MANER | PERFORAT (CRM FrontModel.shapeFamily) */ shape?: string }[] };
   ral: { code: string; name: string; hex: string }[];
   /** tipurile de mâner care se pot cota acum */
   handles?: { types: { type: HandleKind; label: string }[] };
