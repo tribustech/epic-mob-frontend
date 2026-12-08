@@ -222,19 +222,50 @@ function useDisposable<T extends THREE.Material>(material: T): T {
   return material;
 }
 
+/** Distance between two grooves of a ribbed (riflat) painted front, in metres. */
+const RIB_PITCH_M = 0.025;
+/** One rib across, as light and shade (map) and as relief (bump): a flat land, then a rounded groove. Shared, never disposed. */
+let ribTexture: THREE.CanvasTexture | null = null;
+function ribs(): THREE.CanvasTexture | null {
+  if (ribTexture) return ribTexture;
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 4;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  for (let x = 0; x < 64; x++) {
+    const t = x / 64;
+    // groove over the last fifth of the pitch: darker in its middle
+    const g = t > 0.8 ? Math.sin(((t - 0.8) / 0.2) * Math.PI) : 0;
+    const v = Math.round(255 * (1 - 0.28 * g));
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(x, 0, 1, 4);
+  }
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  // geometry UVs are in metres, U across the door (see grainBox): vertical grooves every RIB_PITCH_M
+  t.repeat.set(1 / RIB_PITCH_M, 1);
+  ribTexture = t;
+  return t;
+}
+
 function useLookMaterial(look: MaterialLook, roughness: number) {
   const texture = useOptionalTexture(look);
+  const ribbed = look.ribbed === true && !texture;
   return useDisposable(
-    useMemo(
-      () =>
-        new THREE.MeshStandardMaterial({
-          color: texture ? "#ffffff" : look.color,
-          map: texture,
-          roughness,
-          metalness: 0,
-        }),
-      [texture, look.color, roughness],
-    ),
+    useMemo(() => {
+      const rib = ribbed ? ribs() : null;
+      return new THREE.MeshStandardMaterial({
+        color: texture ? "#ffffff" : look.color,
+        map: texture ?? rib,
+        ...(rib ? { bumpMap: rib, bumpScale: 1.5 } : {}),
+        roughness,
+        metalness: 0,
+      });
+    }, [texture, look.color, roughness, ribbed]),
   );
 }
 
@@ -633,12 +664,13 @@ interface Statics {
   back: THREE.BufferGeometry | null;
   worktop: THREE.BufferGeometry | null;
   front: THREE.BufferGeometry | null;
+  plinth: THREE.BufferGeometry | null;
   corpEdges: ReturnType<typeof boardEdges>;
   frontEdges: ReturnType<typeof boardEdges>;
 }
 
-function buildStatics(scene: AtelierScene, moving: string, legB: THREE.Matrix4 | null): Statics {
-  const groups: Record<"carcass" | "back" | "worktop" | "front", BoardSpec[]> = { carcass: [], back: [], worktop: [], front: [] };
+function buildStatics(scene: AtelierScene, moving: string, legB: THREE.Matrix4 | null, paintedPlinth = false): Statics {
+  const groups: Record<"carcass" | "back" | "worktop" | "front" | "plinth", BoardSpec[]> = { carcass: [], back: [], worktop: [], front: [], plinth: [] };
   const corpEdges: BoardSpec[] = [];
   const frontEdges: BoardSpec[] = [];
   const add = (piece: ScenePiece, i: number) => {
@@ -650,7 +682,9 @@ function buildStatics(scene: AtelierScene, moving: string, legB: THREE.Matrix4 |
       grain: piece.role === "FRONT" ? "y" : "auto",
       matrix: piece.leg === "B" ? legB : null,
     };
-    groups[piece.role === "FRONT" ? "front" : piece.role === "SPATE" ? "back" : piece.role === "BLAT" ? "worktop" : "carcass"].push(board);
+    groups[
+      piece.role === "FRONT" ? "front" : piece.role === "SPATE" ? "back" : piece.role === "BLAT" ? "worktop" : piece.role === "PLINTA" && paintedPlinth ? "plinth" : "carcass"
+    ].push(board);
     if (piece.role === "FRONT") frontEdges.push(board);
     else if (piece.role === "CORP") corpEdges.push(board);
   };
@@ -660,6 +694,7 @@ function buildStatics(scene: AtelierScene, moving: string, legB: THREE.Matrix4 |
     back: mergeBoards(groups.back),
     worktop: mergeBoards(groups.worktop),
     front: mergeBoards(groups.front),
+    plinth: mergeBoards(groups.plinth),
     corpEdges: boardEdges(corpEdges),
     frontEdges: boardEdges(frontEdges),
   };
@@ -673,6 +708,7 @@ const StaticPieces = memo(function StaticPieces({
   back,
   worktop,
   front,
+  plinth = null,
 }: {
   scene: AtelierScene;
   /** per scene piece: "1" = a front that opens (drawn on its own) */
@@ -682,8 +718,11 @@ const StaticPieces = memo(function StaticPieces({
   back: THREE.Material;
   worktop: THREE.Material;
   front: THREE.Material;
+  /** painted fronts: the plinth in their colour (flat, never ribbed); null = in the carcass decor */
+  plinth?: THREE.Material | null;
 }) {
-  const built = useMemo(() => buildStatics(scene, moving, legB), [scene, moving, legB]);
+  const painted = plinth !== null;
+  const built = useMemo(() => buildStatics(scene, moving, legB, painted), [scene, moving, legB, painted]);
   useEffect(() => () => Object.values(built).forEach((g) => g?.dispose()), [built]);
   const frontEdge = useContext(FrontEdge);
   return (
@@ -692,6 +731,7 @@ const StaticPieces = memo(function StaticPieces({
       {built.back && <mesh geometry={built.back} material={back} castShadow receiveShadow />}
       {built.worktop && <mesh geometry={built.worktop} material={worktop} castShadow receiveShadow />}
       {built.front && <mesh geometry={built.front} material={front} castShadow receiveShadow />}
+      {built.plinth && plinth && <mesh geometry={built.plinth} material={plinth} castShadow receiveShadow />}
       {built.corpEdges && <Outline geometry={built.corpEdges} material={lineMaterial(CORP_EDGE.color, CORP_EDGE.opacity)} />}
       {built.frontEdges && <Outline geometry={built.frontEdges} material={lineMaterial(frontEdge.color, frontEdge.opacity)} />}
     </>
@@ -1472,6 +1512,7 @@ const Wardrobe = memo(function Wardrobe({
   const carcassMat = useLookMaterial(carcass, 0.75);
   const backMat = useLookMaterial(carcass, 0.9);
   const frontMat = useLookMaterial(front, 0.55);
+  const plinthMat = useLookMaterial(useMemo(() => ({ color: front.color, imageUrl: null }), [front.color]), 0.55);
   const worktopMat = useLookMaterial(worktop ?? carcass, 0.45);
   const env0 = useRoomEnvironment();
   const applianceMats = useMemo<ApplianceMaterials>(
@@ -1649,7 +1690,7 @@ const Wardrobe = memo(function Wardrobe({
           setHover((current) => (current === key ? null : current));
         }}
       >
-        <StaticPieces scene={scene} moving={moving} legB={legBMatrix} carcass={carcassMat} back={backMat} worktop={worktopMat} front={frontMat} />
+        <StaticPieces scene={scene} moving={moving} legB={legBMatrix} carcass={carcassMat} back={backMat} worktop={worktopMat} front={frontMat} plinth={front.painted ? plinthMat : null} />
         <Appliances scene={scene} legB={legBMatrix} mats={applianceMats} />
         {scene.pieces.map((piece, i) => {
           const f = plan.fronts[i];
@@ -1876,7 +1917,7 @@ function useHeld<T>(value: T, key: string): T {
   return held.key === key ? held.value : value;
 }
 const lookKey = (look: MaterialLook | null | undefined) =>
-  look ? `${look.color}|${look.imageUrl ?? ""}|${look.grainHorizontal ? 1 : 0}|${look.crop ? look.crop.join(",") : ""}` : "";
+  look ? `${look.color}|${look.imageUrl ?? ""}|${look.grainHorizontal ? 1 : 0}|${look.crop ? look.crop.join(",") : ""}|${look.ribbed ? "r" : ""}${look.painted ? "p" : ""}` : "";
 
 /** Is the viewer on screen (and the tab in front)? Off screen nothing is drawn at all. */
 function useOnScreen(ref: React.RefObject<HTMLDivElement | null>) {

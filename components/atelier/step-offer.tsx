@@ -5,7 +5,7 @@ import { categoryRules } from "@/lib/atelier/categories";
 import { currentGlass, doorsSummary, hasGlass, hasMirror } from "@/lib/atelier/door-types";
 import { effectiveHandle, handleText, usesFronts } from "@/lib/atelier/handles";
 import { ralNameRo } from "@/lib/atelier/ral-names";
-import { FRONT_MATERIAL_LABEL, type ResolvedPalette } from "@/lib/atelier/palettes";
+import { FRONT_MATERIAL_LABEL, frontsAreRibbed, type ResolvedPalette } from "@/lib/atelier/palettes";
 import { COMBO_PRESETS, presetById, presetsFor } from "@/lib/atelier/presets";
 import type { AtelierCatalog, AtelierConfig } from "@/lib/atelier/types";
 import { glazingOf } from "./glass-look";
@@ -115,7 +115,7 @@ export function StepOffer({
   // the material first (PAL / AGT / MDF vopsit: it makes the price), then the colour
   const frontColour =
     fronts.kind === "MDF_VOPSIT"
-      ? ral ? `${ralNameRo(ral.name) || ral.code} (${ral.code})${fronts.faces === 2 ? ", vopsit pe ambele fețe" : ""}` : null
+      ? ral ? `${ralNameRo(ral.name) || ral.code} (${ral.code})${frontsAreRibbed(catalog, fronts) ? ", riflat" : ""}${fronts.faces === 2 ? ", vopsit pe ambele fețe" : ""}` : null
       : catalog.fronts[fronts.kind].find((m) => m.id === fronts.materialId)?.name ?? null;
   const frontName = frontColour ?? "—";
   const doors = doorsSummary(config);

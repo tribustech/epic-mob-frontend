@@ -1,7 +1,7 @@
 import { materialLook } from "@/components/atelier/material-look";
 import { colorFamily, decorNature, plainFamily, type ColorFamily } from "./color-families";
 import { needsPaintedFronts } from "./handles";
-import { defaultVopsitModelId } from "./palettes";
+import { defaultRibbedModelId, defaultVopsitModelId, frontsAreRibbed } from "./palettes";
 import { ralNameRo } from "./ral-names";
 import type { AtelierCatalog, AtelierFronts, AtelierMaterial, FrontKind, HandleKind } from "./types.ts";
 
@@ -14,16 +14,21 @@ import type { AtelierCatalog, AtelierFronts, AtelierMaterial, FrontKind, HandleK
  * Pure: the shop prices each answer through the CRM like any configuration.
  */
 
-export type FrontMaterial = "PAL" | "AGT" | "VOPSIT";
+/** RIFLAT = MDF vopsit riflat (Andrew 2026-12-08: „nu avem în configurator MDF riflat și vopsit"). */
+export type FrontMaterial = "PAL" | "AGT" | "VOPSIT" | "RIFLAT";
 
 /** In the order they are offered: cheapest first. */
-export const FRONT_MATERIALS: readonly FrontMaterial[] = ["PAL", "AGT", "VOPSIT"];
+export const FRONT_MATERIALS: readonly FrontMaterial[] = ["PAL", "AGT", "VOPSIT", "RIFLAT"];
 
-export const KIND_OF_MATERIAL: Record<FrontMaterial, FrontKind> = { PAL: "PAL", AGT: "MDF_MELAMINAT", VOPSIT: "MDF_VOPSIT" };
+export const KIND_OF_MATERIAL: Record<FrontMaterial, FrontKind> = { PAL: "PAL", AGT: "MDF_MELAMINAT", VOPSIT: "MDF_VOPSIT", RIFLAT: "MDF_VOPSIT" };
 
 export const materialOfKind = (kind: FrontKind): FrontMaterial => (kind === "MDF_MELAMINAT" ? "AGT" : kind === "MDF_VOPSIT" ? "VOPSIT" : "PAL");
 
-export const isFrontMaterial = (v: unknown): v is FrontMaterial => v === "PAL" || v === "AGT" || v === "VOPSIT";
+/** The board of some fronts, telling ribbed paint from flat paint. */
+export const materialOfFronts = (catalog: AtelierCatalog, fronts: AtelierFronts): FrontMaterial =>
+  frontsAreRibbed(catalog, fronts) ? "RIFLAT" : materialOfKind(fronts.kind);
+
+export const isFrontMaterial = (v: unknown): v is FrontMaterial => v === "PAL" || v === "AGT" || v === "VOPSIT" || v === "RIFLAT";
 
 /** Why an option cannot be offered, in one plain line for the card. */
 export const PAINT_NEEDS_PLAIN = "Vopsit doar în culori uni";
@@ -211,18 +216,22 @@ function nearestDecor(list: AtelierMaterial[], kind: "PAL" | "MDF_MELAMINAT", sr
  */
 export function frontOptions(catalog: AtelierCatalog, fronts: AtelierFronts, handle?: HandleKind | null): FrontOption[] {
   const src = sourceOf(catalog, fronts);
-  const nativeMaterial = materialOfKind(fronts.kind);
-  return FRONT_MATERIALS.map((material): FrontOption => {
+  const nativeMaterial = materialOfFronts(catalog, fronts);
+  const ribbedModelId = defaultRibbedModelId(catalog);
+  // ribbed is offered only when the CRM has a ribbed model to price
+  const materials = FRONT_MATERIALS.filter((m) => m !== "RIFLAT" || ribbedModelId || nativeMaterial === "RIFLAT");
+  return materials.map((material): FrontOption => {
     const none = (reason: string): FrontOption => ({ material, native: false, fronts: null, reason, colourName: null, color: null });
     if (material === nativeMaterial) {
       const colour = describeFronts(catalog, fronts);
       return { material, native: true, fronts, reason: null, colourName: colour?.name ?? null, color: colour?.color ?? src?.color ?? null };
     }
     if (!src) return none("Nu se poate acum");
-    if (handle && needsPaintedFronts(handle) && material !== "VOPSIT") return none("Mânerul ales se face doar pe uși vopsite");
-    if (material === "VOPSIT") {
+    const painted = material === "VOPSIT" || material === "RIFLAT";
+    if (handle && needsPaintedFronts(handle) && !painted) return none("Mânerul ales se face doar pe uși vopsite");
+    if (painted) {
       if (src.nature !== "PLAIN") return none(PAINT_NEEDS_PLAIN);
-      const modelId = defaultVopsitModelId(catalog);
+      const modelId = material === "RIFLAT" ? ribbedModelId : defaultVopsitModelId(catalog);
       const ral = nearest(catalog.ral, (r) => r.hex, ralFamily, (r) => r.name, src);
       if (!modelId || !ral) return none("Nu se poate acum");
       return { material, native: false, fronts: { kind: "MDF_VOPSIT", modelId, ralCode: ral.code }, reason: null, colourName: ralColourLabel(ral), color: ral.hex };

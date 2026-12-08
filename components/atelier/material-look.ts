@@ -15,6 +15,10 @@ export interface MaterialLook {
   grainHorizontal?: boolean;
   /** the clean part of the photo, as fractions [x, y, width, height] (the rest carries a supplier label / white bars) */
   crop?: readonly [number, number, number, number];
+  /** painted ribbed (riflat) fronts: the 3D draws vertical grooves */
+  ribbed?: boolean;
+  /** painted MDF fronts: the plinth is painted in the same colour (CRM prices it so) */
+  painted?: boolean;
 }
 
 /** How to place a decor photo in a box so that only its clean region shows (percentages of the box). */
@@ -115,7 +119,10 @@ export function frontLook(catalog: AtelierCatalog, config: AtelierConfig): Mater
   const { fronts } = config;
   if (fronts.kind === "MDF_VOPSIT") {
     const ral = catalog.ral.find((r) => r.code === fronts.ralCode);
-    return { color: ral?.hex ?? KIND_TONE.MDF_VOPSIT, imageUrl: null };
+    const model = catalog.fronts.MDF_VOPSIT.find((m) => m.id === fronts.modelId);
+    // same test as isRibbedModel in lib/atelier/palettes (kept here: palettes imports this module's users)
+    const ribbed = !!model && (model.shape ? model.shape === "RIFLAJ" : /riflat|riflaj/i.test(`${model.name} ${model.id}`));
+    return { color: ral?.hex ?? KIND_TONE.MDF_VOPSIT, imageUrl: null, painted: true, ...(ribbed ? { ribbed: true } : {}) };
   }
   const material = catalog.fronts[fronts.kind].find((m) => m.id === fronts.materialId);
   return lookOf(material, KIND_TONE[fronts.kind]);

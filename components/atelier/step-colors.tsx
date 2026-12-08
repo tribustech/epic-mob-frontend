@@ -11,8 +11,10 @@ import {
   FRONT_MATERIALS,
   FRONT_MATERIAL_LABEL,
   PALETTES,
+  defaultRibbedModelId,
   defaultVopsitModelId,
   featuredFirst,
+  frontsAreRibbed,
   frontMaterialsOffered,
   switchFrontMaterial,
   type MaterialTrail,
@@ -557,7 +559,7 @@ export function StepColors({
     const list = p === "corp" ? swatches.corp : p === "blat" ? blat : painted ? swatches.vopsit : swatches.fronturi;
     const item = list.find((i) => i.key === key);
     if (!item) return "—";
-    return p === "fronturi" && painted ? `${item.label}, vopsit` : item.label;
+    return p === "fronturi" && painted ? `${item.label}, ${frontsAreRibbed(catalog, fronts) ? "vopsit riflat" : "vopsit"}` : item.label;
   };
   const PART_INFO: Record<ColorPart, { chip: string; of: string; hint: string; look: MaterialLook | null }> = {
     fronturi: { chip: words.chip, of: words.of, hint: "Partea din față, cea care se vede cel mai mult.", look: front },
@@ -654,13 +656,31 @@ export function StepColors({
               <h3 className="atelier-colors__title">Din ce sunt făcute {words.chip === "Sertare" ? "fețele sertarelor" : words.chip === "Uși" ? "ușile" : "ușile și sertarele"}</h3>
               <p className="atelier-hint">Prețul e pentru mobila ta, așa cum e configurată acum.</p>
               <FrontMaterialPicker offered={offered} chosen={fronts.kind} prices={materialPrices} handleNote={handleNote} onPick={chooseMaterial} />
+              {fronts.kind === "MDF_VOPSIT" && defaultRibbedModelId(catalog) && (
+                <div className="atelier-box atelier-rows mt-2">
+                  <Field label="Fața ușii" hint="Riflat = caneluri verticale frezate pe toată fața, vopsite în aceeași culoare.">
+                    <Choice
+                      label="Fața ușii"
+                      value={frontsAreRibbed(catalog, fronts) ? "RIFLAT" : "DREPT"}
+                      options={[
+                        { value: "DREPT", label: "Dreaptă (netedă)" },
+                        { value: "RIFLAT", label: "Riflată" },
+                      ]}
+                      onChange={(v) => {
+                        const modelId = v === "RIFLAT" ? defaultRibbedModelId(catalog) : defaultVopsitModelId(catalog);
+                        if (modelId && modelId !== fronts.modelId) setFronts({ ...fronts, modelId });
+                      }}
+                    />
+                  </Field>
+                </div>
+              )}
               {switchNote && JSON.stringify(switchNote.fronts) === JSON.stringify(fronts) && (
                 <div className="atelier-handlenote" role="status">
                   <Info size={15} aria-hidden="true" />
                   <p>
                     {switchNote.approx
-                      ? `Vopseaua nu poate imita lemnul sau piatra, așa că am ales cea mai apropiată culoare uni: ${currentName("fronturi").replace(/, vopsit$/, "")}.`
-                      : `Am ales culoarea cea mai apropiată în ${FRONT_MATERIAL_LABEL[fronts.kind]}: ${currentName("fronturi").replace(/, vopsit$/, "")}.`}
+                      ? `Vopseaua nu poate imita lemnul sau piatra, așa că am ales cea mai apropiată culoare uni: ${currentName("fronturi").replace(/, vopsit( riflat)?$/, "")}.`
+                      : `Am ales culoarea cea mai apropiată în ${FRONT_MATERIAL_LABEL[fronts.kind]}: ${currentName("fronturi").replace(/, vopsit( riflat)?$/, "")}.`}
                   </p>
                 </div>
               )}

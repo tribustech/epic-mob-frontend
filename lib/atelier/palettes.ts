@@ -118,7 +118,24 @@ export function featuredFirst<T extends { id: string }>(list: readonly T[]): T[]
  */
 export function defaultVopsitModelId(catalog: AtelierCatalog): string | undefined {
   const models = catalog.fronts.MDF_VOPSIT;
-  return (models.find((m) => /drept|plan|neted/i.test(`${m.name} ${m.id}`)) ?? models[0])?.id;
+  return (models.find((m) => m.shape === "PLAN") ?? models.find((m) => /drept|plan|neted/i.test(`${m.name} ${m.id}`)) ?? models[0])?.id;
+}
+
+/** A ribbed (riflat) painted front model: the CRM marks it shape RIFLAJ; older catalogs only by name. */
+export const isRibbedModel = (m: { id: string; name: string; shape?: string } | undefined): boolean =>
+  !!m && (m.shape ? m.shape === "RIFLAJ" : /riflat|riflaj/i.test(`${m.name} ${m.id}`));
+
+/** The ribbed models of the catalog, the cheapest-tier one first as the CRM lists them. */
+export const ribbedVopsitModels = (catalog: AtelierCatalog) => catalog.fronts.MDF_VOPSIT.filter(isRibbedModel);
+
+/** The ribbed model used when the client asks for „riflat" without picking one. */
+export function defaultRibbedModelId(catalog: AtelierCatalog): string | undefined {
+  return ribbedVopsitModels(catalog)[0]?.id;
+}
+
+/** Whether these painted fronts are ribbed. */
+export function frontsAreRibbed(catalog: AtelierCatalog, fronts: { kind: string; modelId?: string }): boolean {
+  return fronts.kind === "MDF_VOPSIT" && isRibbedModel(catalog.fronts.MDF_VOPSIT.find((m) => m.id === fronts.modelId));
 }
 
 /** Palettes that can be applied with this catalog (unresolvable ones are dropped). */
@@ -213,7 +230,7 @@ export function paintedFrontsLike(catalog: AtelierCatalog, color: string): Ateli
 export const FRONT_MATERIALS: readonly { kind: FrontKind; label: string; hint: string }[] = [
   { kind: "PAL", label: "PAL melaminat", hint: "Placa clasică: decor de lemn sau culori uni." },
   { kind: "MDF_MELAMINAT", label: "MDF melaminat (AGT)", hint: "Placă mai densă, mată catifelată sau lucioasă." },
-  { kind: "MDF_VOPSIT", label: "MDF vopsit", hint: "Vopsit mat în orice culoare. Permite mânerul îngropat." },
+  { kind: "MDF_VOPSIT", label: "MDF vopsit", hint: "Mat, în orice culoare, drept sau riflat. Permite mânerul îngropat." },
 ];
 
 export const FRONT_MATERIAL_LABEL: Record<FrontKind, string> = Object.fromEntries(FRONT_MATERIALS.map((m) => [m.kind, m.label])) as Record<FrontKind, string>;
