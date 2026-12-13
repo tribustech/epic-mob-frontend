@@ -70,7 +70,7 @@ export async function POST(request: Request) {
   if (typeof body.website === "string" && body.website.trim() !== "") return NextResponse.json({ ok: true });
 
   const c = body.contact ?? {};
-  const contact: AtelierContact = { name: text(c.name), phone: text(c.phone), city: text(c.city) };
+  const contact = { name: text(c.name), phone: text(c.phone), city: text(c.city) } satisfies AtelierContact;
   const notes = text(c.notes).slice(0, 400);
   const problems = checkContact(contact);
   const firstProblem = Object.values(problems)[0];

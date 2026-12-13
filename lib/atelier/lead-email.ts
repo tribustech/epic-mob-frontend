@@ -34,7 +34,7 @@ export function leadEmailHtml(args: {
 <table cellpadding="4">
 <tr><td><strong>Nume</strong></td><td>${esc(contact.name)}</td></tr>
 <tr><td><strong>Telefon</strong></td><td>${esc(contact.phone)}</td></tr>
-<tr><td><strong>Oraș</strong></td><td>${esc(contact.city)}</td></tr>
+<tr><td><strong>Oraș</strong></td><td>${esc(contact.city ?? "")}</td></tr>
 <tr><td><strong>Observații</strong></td><td>${esc(contact.notes ?? "")}</td></tr>
 <tr><td><strong>Preț estimat</strong></td><td>${esc(price)}</td></tr>
 </table>

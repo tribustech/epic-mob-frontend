@@ -39,12 +39,14 @@ test("parseLeadInput enforces the CRM contact limits (name 100, phone 30, city 8
   assert.ok(parseLeadInput({ config, contact: { ...contact, name: "a".repeat(100), notes: "a".repeat(1000) } }).ok);
 });
 
-test("parseLeadInput requires name, phone (6+ digits) and city", () => {
+test("parseLeadInput requires name and phone (6+ digits); the city is optional", () => {
+  const noCity = parseLeadInput({ config, contact: { name: "Ion", phone: "0722123456", city: " " } });
+  assert.equal(noCity.ok, true);
+  if (noCity.ok) assert.deepEqual(noCity.contact, { name: "Ion", phone: "0722123456" });
   for (const bad of [
     { ...contact, name: "  " },
     { ...contact, phone: "12-34" },
-    { ...contact, city: "" },
-    { name: "Ion", phone: "0722123456" },
+    { name: "Ion" },
   ]) {
     const r = parseLeadInput({ config, contact: bad });
     assert.equal(r.ok, false);

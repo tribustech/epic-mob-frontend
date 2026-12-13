@@ -119,4 +119,4 @@ export interface AtelierCatalog {
   /** blaturile de bucătărie (cu grosimea și adâncimea maximă) */
   worktops?: (AtelierMaterial & { thicknessMm: number; maxDepthMm: number })[];
 }
-export interface AtelierContact { name: string; phone: string; city: string; notes?: string }
+export interface AtelierContact { name: string; phone: string; city?: string; notes?: string }

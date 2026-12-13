@@ -34,7 +34,7 @@ export function parseLeadInput(payload: { config?: unknown; contact?: unknown })
       return { ok: false, error: `${LABELS[key]} este prea lung (maximum ${CONTACT_LIMITS[key]} de caractere).` };
     }
   }
-  if (!fields.name || !fields.city || !payload.config || typeof payload.config !== "object") {
+  if (!fields.name || !payload.config || typeof payload.config !== "object") {
     return { ok: false, error: "Datele de contact sunt incomplete." };
   }
   if (fields.phone.replace(/\D/g, "").length < 6) {
@@ -46,7 +46,8 @@ export function parseLeadInput(payload: { config?: unknown; contact?: unknown })
   const contact: AtelierContact = {
     name: fields.name,
     phone: fields.phone,
-    city: fields.city,
+    // the configurator asks only for name and phone; the city comes up on the call
+    ...(fields.city ? { city: fields.city } : {}),
     ...(fields.notes ? { notes: fields.notes } : {}),
   };
   return { ok: true, contact, config: payload.config as AtelierConfig };

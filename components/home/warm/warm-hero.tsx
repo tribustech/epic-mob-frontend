@@ -111,8 +111,8 @@ export function WarmHero() {
               Cere o ofertă
               <ArrowRight size={18} strokeWidth={2} />
             </Link>
-            <Link href="/portfolio" className="btn-warm btn-warm--ghost">
-              Vezi portofoliul
+            <Link href="/configurator" className="btn-warm btn-warm--ghost">
+              Vezi prețul în 3D
             </Link>
           </div>
 

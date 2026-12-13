@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutGrid, SwatchBook } from "lucide-react";
+import { Box, LayoutGrid } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { contactDetails } from "@/lib/site-data";
 
@@ -13,9 +13,9 @@ export function WarmTabbar() {
         <span>Portofoliu</span>
       </Link>
 
-      <Link href="/materiale" className="warm-tabbar__side">
-        <SwatchBook size={20} strokeWidth={1.7} />
-        <span>Materiale</span>
+      <Link href="/configurator" className="warm-tabbar__side">
+        <Box size={20} strokeWidth={1.7} />
+        <span>Preț 3D</span>
       </Link>
 
       <Link href="/cere-oferta" className="warm-tabbar__cta">

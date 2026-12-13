@@ -1,5 +1,6 @@
 import { WarmHero } from "@/components/home/warm/warm-hero";
 import { WarmCategories } from "@/components/home/warm/warm-categories";
+import { WarmConfigurator } from "@/components/home/warm/warm-configurator";
 import { WarmShop } from "@/components/home/warm/warm-shop";
 import { WarmBento } from "@/components/home/warm/warm-bento";
 import { WarmJourney } from "@/components/home/warm/warm-journey";
@@ -15,6 +16,7 @@ export function WarmHome() {
       <main className="home-warm">
         <WarmHero />
         <WarmCategories />
+        <WarmConfigurator />
         <WarmShop />
         <WarmBento />
         <WarmJourney />

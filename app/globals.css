@@ -6773,3 +6773,16 @@ a.atelier-share__btn--wa {
     width: 7.4rem;
   }
 }
+
+/* „Primește oferta pe WhatsApp", right under the price on the Ofertă step */
+.atelier-wa {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.atelier-wa__btn {
+  min-height: 3.25rem;
+  font-size: 1.02rem;
+  font-weight: 650;
+}
