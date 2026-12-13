@@ -1,10 +1,10 @@
 import { after } from "next/server";
 import { crmFetch } from "@/lib/atelier/crm";
-import { createRateLimiter, isSameHost, isSameOriginRequest, parseFunnelBody } from "@/lib/atelier/funnel-payload";
+import { createRateLimiter, isBotUserAgent, isSameHost, isSameOriginRequest, parseFunnelBody } from "@/lib/atelier/funnel-payload";
 
 // Anonymous configurator funnel events: browser → here → CRM. Always answers 204 right away;
 // the CRM call happens after the response, so a slow or dead CRM never touches the visitor.
-// Nothing personal is added: no IP, no user agent — only the country Vercel already resolved.
+// Nothing personal is added: no IP, no user agent (read only to drop robots) — only the country Vercel already resolved.
 
 const MAX_BODY_BYTES = 8_000;
 // a real visit sends a few dozen events; this only stops a runaway loop or a script
@@ -30,6 +30,8 @@ export async function POST(request: Request) {
     process.env.NODE_ENV === "production",
   );
   if (!sameOrigin || limitedByIp(clientIp(request))) return noContent();
+  // robots are not visitors: keep them out of the funnel (the user agent is only read, never kept)
+  if (isBotUserAgent(request.headers.get("user-agent"))) return noContent();
 
   let raw: unknown = null;
   try {

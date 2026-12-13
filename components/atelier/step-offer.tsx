@@ -15,7 +15,7 @@ import { compartmentsText, drawerRunnersText } from "@/lib/atelier/offer-summary
 import { MiniPreview } from "./mini-preview";
 import { LeadSent, RequestForm, leadSentFor, type LeadStatus } from "./request-form";
 import { shapeKey, shapeOf, type LeadContact, type StepId } from "./session";
-import { ShareBlock } from "./share-block";
+import { ShareBlock, WhatsAppOffer } from "./share-block";
 import { Section, cm, decorName, decorTitle, formatLei, plural } from "./ui";
 
 function Row({
@@ -169,6 +169,7 @@ export function StepOffer({
               {price != null && <p className="atelier-hint">preț estimativ — cel final se stabilește după măsurători</p>}
             </div>
           </div>
+          {!sent && !blocked && <WhatsAppOffer config={config} price={price} />}
           <dl>
             {bath ? (
               <Row label="Dimensiuni" step="dimensiuni" anchor="dimensiuni" onStep={onStep}>
@@ -282,7 +283,7 @@ export function StepOffer({
       </Section>
 
       {!sent && (
-        <Section title="Trimite-ne configurația" hint="Te sunăm, venim la măsurători și îți confirmăm prețul final.">
+        <Section title="Sau te sunăm noi" hint="Lasă numele și telefonul. Te sunăm, venim la măsurători și îți confirmăm prețul final.">
           <RequestForm
             config={config}
             blocked={blocked}
@@ -310,7 +311,7 @@ export function StepOffer({
         </Section>
       )}
 
-      <ShareBlock config={config} price={price} />
+      <ShareBlock config={config} />
     </div>
   );
 }

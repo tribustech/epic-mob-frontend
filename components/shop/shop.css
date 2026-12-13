@@ -187,7 +187,7 @@
   display: grid;
   grid-auto-flow: column;
   /* the next card peeks in, so it is clear the row scrolls */
-  grid-auto-columns: 70%;
+  grid-auto-columns: 82%;
   gap: 0.9rem;
   overflow-x: auto;
   /* overflow-x: auto alone makes the row a vertical scroller too (a hover shadow overflows by 2 px):
@@ -1005,16 +1005,21 @@
   }
 }
 @media (max-width: 420px) {
+  /* big enough for a finger (simulator review 13.12: 14 pt dots were too small); a long row wraps */
+  /* six dots on one line in a two-column grid card (a lone sixth dot on a second row looked messy) */
+  .shop-card__swatches {
+    flex-wrap: nowrap;
+  }
   .shop-card__dot {
-    width: 1.5rem;
+    width: 1.7rem;
   }
   .shop-card__ring {
-    width: 1.3rem;
-    height: 1.3rem;
+    width: 1.55rem;
+    height: 1.55rem;
   }
   .shop-card__dot .shop-swatch {
-    width: 15px !important;
-    height: 15px !important;
+    width: 18px !important;
+    height: 18px !important;
   }
   .shop-card__more {
     display: none;
@@ -2210,8 +2215,8 @@
   background: var(--sand);
 }
 .home-shop__inner {
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
 }
 @media (min-width: 900px) {
   .home-shop__inner {
@@ -2652,4 +2657,23 @@
   margin-top: 0.8rem;
   line-height: 1.7;
   color: var(--mocha-72);
+}
+
+/* phone: Filtre, sort and the count on one slim row (was two rows, ~22% of the screen with the header) */
+@media (max-width: 1099px) {
+  .shop-toolbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-block: 0.4rem;
+  }
+  .shop-toolbar__count {
+    grid-column: auto;
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 819px) {
+  .shop-rail {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
 }

@@ -420,7 +420,8 @@ function viewFor(v: FitInput) {
     const tan = Math.tan(THREE.MathUtils.degToRad(VIEW_FOV) / 2);
     // `span` metres of the front fill the free height (and must fit the width of a narrow canvas)
     // a tall pane (desktop) would otherwise show only wood: step back so the handle stays in context
-    const span = v.focus.span * (v.aspect < 1.4 ? 1.7 : 1);
+    // a short wide strip (phone) zoomed so close the kitchen was not recognisable (simulator review 13.12): step back there too
+    const span = v.focus.span * (v.aspect < 1.4 ? 1.7 : 1.6);
     const dist = Math.max(span / 2 / (tan * fillY), (span * 0.8) / 2 / (tan * Math.max(v.aspect, 0.2)));
     const target = new THREE.Vector3(...v.focus.point);
     return { target, position: target.clone().addScaledVector(dir, dist), dist };
@@ -1694,8 +1695,12 @@ const TAP_SLOP_PX = 8;
 
 /* ── Studio: soft key light with a shadow map, a pool of light and a contact shadow ── */
 
-/** A soft-edged blob (white→transparent or dark→transparent), drawn once on a small canvas. */
-function useBlobTexture(inner: string, outer: string, hardness: number) {
+/**
+ * A soft-edged blob as an alpha mask (white in the middle → black at the rim), drawn once on a small,
+ * opaque canvas; the colour comes from the material. A transparent canvas gradient is stored
+ * premultiplied, and un-premultiplying its faint rim gave stray cyan specks on the floor (iOS).
+ */
+function useBlobTexture(hardness: number) {
   const texture = useMemo(() => {
     const size = 128;
     const canvas = document.createElement("canvas");
@@ -1703,16 +1708,14 @@ function useBlobTexture(inner: string, outer: string, hardness: number) {
     const ctx = canvas.getContext("2d");
     if (ctx) {
       const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      g.addColorStop(0, inner);
-      g.addColorStop(hardness, inner);
-      g.addColorStop(1, outer);
+      g.addColorStop(0, "#fff");
+      g.addColorStop(hardness, "#fff");
+      g.addColorStop(1, "#000");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, size, size);
     }
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, [inner, outer, hardness]);
+    return new THREE.CanvasTexture(canvas);
+  }, [hardness]);
   useEffect(() => () => texture.dispose(), [texture]);
   return texture;
 }
@@ -1766,8 +1769,8 @@ interface Footprint {
 }
 
 function Stage({ W, H, D, wallHung, footprints }: { W: number; H: number; D: number; wallHung: boolean; footprints: readonly Footprint[] | null }) {
-  const glow = useBlobTexture("rgba(255,253,249,0.75)", "rgba(255,253,249,0)", 0.05);
-  const shade = useBlobTexture("rgba(52,40,30,0.5)", "rgba(52,40,30,0)", 0.42);
+  const glow = useBlobTexture(0.05);
+  const shade = useBlobTexture(0.42);
   if (wallHung) {
     // on the wall: glow behind, the shadow drops slightly below the cabinet
     const z = -D / 2 - 0.002;
@@ -1775,11 +1778,11 @@ function Stage({ W, H, D, wallHung, footprints }: { W: number; H: number; D: num
       <group>
         <mesh position={[0, H / 2, z - 0.004]} renderOrder={-3}>
           <planeGeometry args={[W * 1.5 + 2.4, H * 1.5 + 2.4]} />
-          <meshBasicMaterial map={glow} transparent depthWrite={false} toneMapped={false} />
+          <meshBasicMaterial color="#fffdf9" alphaMap={glow} opacity={0.75} transparent depthWrite={false} toneMapped={false} />
         </mesh>
         <mesh position={[0.03, H / 2 - 0.05, z - 0.002]} renderOrder={-2}>
           <planeGeometry args={[W + 0.34, H + 0.3]} />
-          <meshBasicMaterial map={shade} transparent depthWrite={false} toneMapped={false} opacity={0.75} />
+          <meshBasicMaterial color="#34281e" alphaMap={shade} opacity={0.375} transparent depthWrite={false} toneMapped={false} />
         </mesh>
       </group>
     );
@@ -1788,11 +1791,11 @@ function Stage({ W, H, D, wallHung, footprints }: { W: number; H: number; D: num
     <group rotation={[-Math.PI / 2, 0, 0]}>
       <mesh position={[0, -0.2, -0.004]} renderOrder={-3}>
         <planeGeometry args={[W * 1.6 + 3.2, D * 2 + 3.6]} />
-        <meshBasicMaterial map={glow} transparent depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial color="#fffdf9" alphaMap={glow} opacity={0.75} transparent depthWrite={false} toneMapped={false} />
       </mesh>
       {(footprints ?? [{ x: 0, z: 0, w: W, d: D }]).map((f, i) => (
         <mesh key={i} position={[f.x, -(f.z + 0.04), -0.002]} scale={[f.w + 0.5, f.d + 0.6, 1]} geometry={UNIT_PLANE} renderOrder={-2}>
-          <meshBasicMaterial map={shade} transparent depthWrite={false} toneMapped={false} />
+          <meshBasicMaterial color="#34281e" alphaMap={shade} opacity={0.5} transparent depthWrite={false} toneMapped={false} />
         </mesh>
       ))}
     </group>
@@ -2121,6 +2124,15 @@ export default function Viewer3D({
   }, [focus, scene, plan, handleKind]);
   // on a phone the round buttons and the caption take a band at the bottom: the model is fitted above it
   const insets = useMemo<Insets>(() => (phone ? { top: 4, bottom: 52 } : { top: 0, bottom: 0 }), [phone]);
+  // Without WebGL a short note stands in for the model. It is not the <Canvas> fallback: that sits inside
+  // the <canvas> element, where screen readers read it out even when the model draws fine.
+  const [noWebGL, setNoWebGL] = useState(false);
+  useEffect(() => {
+    const probe = document.createElement("canvas");
+    const ctx = probe.getContext("webgl2") ?? probe.getContext("webgl");
+    if (!ctx) setNoWebGL(true);
+    else ctx.getExtension("WEBGL_lose_context")?.loseContext();
+  }, []);
 
   return (
     <div
@@ -2128,7 +2140,11 @@ export default function Viewer3D({
       className="relative h-full w-full overflow-hidden rounded-[var(--image-radius)] bg-[#ddd6cb]"
       style={{ backgroundImage: BACKDROP }}
     >
-      {scene && plan && open ? (
+      {noWebGL ? (
+        <p className="p-6 text-sm text-[var(--home-ivory)]/70">
+          Browserul tău nu poate afișa modelul 3D. Configurația și prețul funcționează în continuare.
+        </p>
+      ) : scene && plan && open ? (
         <Canvas
           // an out-of-date model (old shape in new colours) must not pass for the result
           style={{ opacity: stale && !updating ? 0.5 : 1, transition: "opacity 0.3s ease" }}
@@ -2149,11 +2165,6 @@ export default function Viewer3D({
           scene={{ environmentIntensity: ENVIRONMENT_INTENSITY }}
           gl={{ alpha: true, antialias: true, toneMapping: THREE.NeutralToneMapping }}
           camera={{ position: [1.6, 1.6, 7], fov: VIEW_FOV, near: 0.05, far: 100 }}
-          fallback={
-            <p className="p-6 text-sm text-[var(--home-ivory)]/70">
-              Browserul tău nu poate afișa modelul 3D. Configurația și prețul funcționează în continuare.
-            </p>
-          }
         >
           <Wake awake={onScreen} />
           <StudioEnvironment />

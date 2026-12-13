@@ -77,7 +77,7 @@ export function WarmHero() {
       </h1>
       <div className="hero2__bg" />
 
-      <div className="section-shell grid items-center gap-6 pt-8 pb-10 sm:pt-12 lg:grid-cols-[0.8fr_1.25fr] lg:gap-6 lg:pt-16 lg:pb-20">
+      <div className="section-shell grid items-center gap-4 pt-6 pb-10 sm:pt-12 lg:grid-cols-[0.8fr_1.25fr] lg:gap-6 lg:pt-16 lg:pb-20">
         {/* Eyebrow — mobile only, sits above the image */}
         <p className="hero2__enter order-1 text-center eyebrow-warm lg:hidden">
           Mobilier la comandă
@@ -111,14 +111,14 @@ export function WarmHero() {
               Cere o ofertă
               <ArrowRight size={18} strokeWidth={2} />
             </Link>
-            <Link href="/portfolio" className="btn-warm btn-warm--ghost">
-              Vezi portofoliul
+            <Link href="/configurator" className="btn-warm btn-warm--ghost">
+              Vezi prețul în 3D
             </Link>
           </div>
 
           {/* Slider controls */}
           <div
-            className="hero2__enter mt-8 flex items-center justify-center gap-6 lg:mt-10 lg:justify-start"
+            className="hero2__enter mt-5 flex items-center justify-center gap-6 lg:mt-10 lg:justify-start"
             style={{ "--d": 3 } as CSSProperties}
           >
             <button

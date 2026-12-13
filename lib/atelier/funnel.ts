@@ -27,7 +27,8 @@ export type FunnelEvent =
   | "price_shown"        // first valid price per session; props: { price }
   | "form_started"       // first focus in the request form
   | "lead_submitted"     // props: { price }
-  | "lead_failed";
+  | "lead_failed"
+  | "whatsapp_clicked"   // tapped „Primește oferta pe WhatsApp"; props: { price, place }
 
 export type FunnelProps = Record<string, string | number | boolean | null>;
 

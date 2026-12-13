@@ -17,6 +17,7 @@ export const FUNNEL_EVENTS = [
   "form_started",
   "lead_submitted",
   "lead_failed",
+  "whatsapp_clicked",
 ] as const;
 
 export type FunnelEventName = (typeof FUNNEL_EVENTS)[number];
@@ -203,4 +204,17 @@ export function createRateLimiter(max: number, windowMs: number, maxKeys = 5000)
     }
     return false;
   };
+}
+
+/**
+ * Crawlers that run JavaScript (Googlebot, Bingbot, link previews, headless browsers) open the shop's
+ * „Personalizează" links and land on the Ofertă step, which made fake visits in the funnel. Only the
+ * user agent is checked here, on the server, and it is never stored.
+ */
+const BOT_UA =
+  /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|chrome-lighthouse|google-inspectiontool|googleother|storebot|adsbot|mediapartners|facebookexternalhit|meta-externalagent|bingpreview|yandex|baidu|petalbot|ahrefs|semrush|mj12|dotbot|bytespider|gptbot|claudebot|perplexity|ccbot|applebot|duckduckbot|python-requests|curl\/|wget|playwright|puppeteer|phantomjs/i;
+
+export function isBotUserAgent(ua: string | null | undefined): boolean {
+  if (!ua) return true; // every real browser sends one
+  return BOT_UA.test(ua);
 }

@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Link2, MessageCircle, Share2 } from "lucide-react";
+import { Check, Link2, Share2 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
+import { trackFunnel } from "@/lib/atelier/funnel";
+import { trackPixel } from "@/lib/meta-pixel";
 import { shareUrl } from "@/lib/atelier/share";
 import type { AtelierCategory, AtelierConfig } from "@/lib/atelier/types";
 import { contactDetails } from "@/lib/site-data";
@@ -21,14 +24,47 @@ export function whatsappText(config: AtelierConfig, price: number | null, link: 
   const what = WHAT[config.category] ?? "mobilier";
   const size = `${cm(config.widthMm)} × ${cm(config.heightMm)} × ${cm(config.depthMm)} cm`;
   const estimate = price != null ? `, preț estimativ ${formatLei(price)}` : "";
-  return `Bună ziua! Am făcut o configurație pe site (${what}, ${size}${estimate}) și aș vrea să o discutăm: ${link}`;
+  return `Bună ziua! Am făcut o configurație pe site (${what}, ${size}${estimate}) și aș vrea o ofertă: ${link}`;
+}
+
+/**
+ * „Primește oferta pe WhatsApp": the main way to ask for an offer, right under the price. Opens a chat
+ * with the workshop that already holds the configuration link (the AI assistant answers there).
+ */
+export function WhatsAppOffer({ config, price }: { config: AtelierConfig; price: number | null }) {
+  const href = () =>
+    `${contactDetails.whatsapp}?text=${encodeURIComponent(whatsappText(config, price, shareUrl(window.location.origin, config)))}`;
+  return (
+    <div className="atelier-wa">
+      {/* a real link (opens the app on phones); the message with the configuration is filled in at the tap */}
+      <a
+        className="atelier-share__btn atelier-share__btn--wa atelier-wa__btn"
+        href={contactDetails.whatsapp}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => {
+          e.currentTarget.href = href();
+          trackFunnel("whatsapp_clicked", { price: price == null ? null : Math.round(price) });
+          try {
+            trackPixel("Contact", { content_name: "atelier_whatsapp" });
+          } catch {
+            // the pixel must never break the link
+          }
+        }}
+      >
+        <WhatsAppIcon size={20} />
+        Primește oferta pe WhatsApp
+      </a>
+      <p className="atelier-hint">Configurația ta pleacă direct în mesaj. Îți răspundem imediat, fără formulare.</p>
+    </div>
+  );
 }
 
 /**
  * „Arată-i cuiva configurația": a link that reopens exactly this configuration, to copy or to send
  * straight to the workshop on WhatsApp.
  */
-export function ShareBlock({ config, price }: { config: AtelierConfig; price: number | null }) {
+export function ShareBlock({ config }: { config: AtelierConfig }) {
   const [copied, setCopied] = useState(false);
   /** shown only when the browser would not copy: the link itself, selected, to copy by hand */
   const [manual, setManual] = useState<string | null>(null);
@@ -82,8 +118,6 @@ export function ShareBlock({ config, price }: { config: AtelierConfig; price: nu
     await copy();
   };
 
-  const whatsappHref = () => `${contactDetails.whatsapp}?text=${encodeURIComponent(whatsappText(config, price, link()))}`;
-
   return (
     <>
       <Section
@@ -114,21 +148,6 @@ export function ShareBlock({ config, price }: { config: AtelierConfig; price: nu
         </div>
       </Section>
 
-      <Section title="Ai o întrebare?" hint="Scrie-ne direct nouă, la Epic Mob. Mesajul pornește cu linkul configurației tale.">
-        {/* a real link (opens the app on phones); the message with the configuration is filled in at the tap */}
-        <a
-          className="atelier-share__btn atelier-share__btn--wa"
-          href={contactDetails.whatsapp}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => {
-            e.currentTarget.href = whatsappHref();
-          }}
-        >
-          <MessageCircle size={18} aria-hidden="true" />
-          Scrie-ne pe WhatsApp (Epic Mob)
-        </a>
-      </Section>
     </>
   );
 }

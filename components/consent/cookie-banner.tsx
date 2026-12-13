@@ -59,7 +59,7 @@ export function CookieBanner() {
   };
 
   const button =
-    "min-h-11 rounded-full border border-espresso/25 px-4 text-sm font-semibold text-espresso transition-colors hover:border-espresso";
+    "min-h-11 rounded-full border border-espresso/25 px-3 text-sm sm:px-4 font-semibold text-espresso transition-colors hover:border-espresso";
 
   return (
     <div
@@ -67,9 +67,9 @@ export function CookieBanner() {
       role="region"
       aria-label="Preferințe cookies"
       style={{ bottom: `calc(${clearance}px + 0.5rem)` }}
-      className="fixed inset-x-2 z-[1000] rounded-2xl border border-espresso/10 bg-cream px-4 py-3 text-espresso shadow-[var(--shadow-warm)] sm:inset-x-auto sm:left-6 sm:max-w-sm sm:rounded-3xl sm:p-5"
+      className="cookie-banner fixed inset-x-2 z-[1000] flex items-center gap-3 rounded-2xl border border-espresso/10 bg-cream px-4 py-3 text-espresso shadow-[var(--shadow-warm)] sm:inset-x-auto sm:left-6 sm:block sm:max-w-sm sm:rounded-3xl sm:p-5"
     >
-      <p className="text-sm leading-5 sm:hidden">
+      <p className="min-w-0 flex-1 text-[0.8rem] leading-[1.15rem] sm:hidden">
         Folosim cookies pentru reclame relevante.{" "}
         <Link
           href="/politica-confidentialitate#cookies"
@@ -91,7 +91,7 @@ export function CookieBanner() {
           </Link>
         </p>
       </div>
-      <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-4 sm:gap-3">
+      <div className="grid shrink-0 grid-cols-2 gap-2 sm:mt-4 sm:gap-3">
         <button type="button" onClick={() => choose("denied")} className={button}>
           Refuz
         </button>
