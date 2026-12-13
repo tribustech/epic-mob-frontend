@@ -16,7 +16,7 @@ export function WarmConfigurator() {
       <div className="section-shell grid items-center gap-10 pb-20 sm:pb-24 lg:grid-cols-2 lg:gap-16">
         <Link
           href="/configurator"
-          className="relative block aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-white shadow-sm"
+          className="relative block aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-sm"
           tabIndex={-1}
           aria-hidden="true"
         >
@@ -25,7 +25,7 @@ export function WarmConfigurator() {
             alt=""
             fill
             sizes="(max-width: 1023px) 100vw, 50vw"
-            className="object-contain p-4"
+            className="object-cover"
           />
         </Link>
         <div className="text-center lg:text-left">
