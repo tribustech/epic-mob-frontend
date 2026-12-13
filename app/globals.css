@@ -75,7 +75,7 @@ select {
 }
 
 .section-space {
-  @apply py-24 sm:py-28 lg:py-36;
+  @apply py-16 sm:py-28 lg:py-36;
 }
 
 .eyebrow {
@@ -6913,5 +6913,37 @@ a.atelier-share__btn--wa {
 
   .warm-journey__card .warm-journey__desc {
     margin-top: 0.15rem;
+  }
+}
+
+/* ── phone polish (round 3) ── */
+@media (max-width: 560px) {
+  /* all six steps fit: the other steps show only their number (the name stays for screen readers) */
+  .atelier-steps__tab:not([aria-selected="true"]) .atelier-steps__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .atelier-steps__tab {
+    padding: 0 0.5rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* the hero (image, name, „Următorul") fits above the bottom bar */
+  .hero2__stage {
+    max-width: min(16rem, 30svh);
+  }
+  /* until a cookie choice is made the banner takes the bottom bar's place instead of covering the hero */
+  body:has(.cookie-banner) .warm-tabbar {
+    display: none;
+  }
+  /* a card cut by the screen edge fades out, so it reads as „scroll for more", not as a broken card */
+  .warm-materials__strip {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
   }
 }

@@ -2658,3 +2658,22 @@
   line-height: 1.7;
   color: var(--mocha-72);
 }
+
+/* phone: Filtre, sort and the count on one slim row (was two rows, ~22% of the screen with the header) */
+@media (max-width: 1099px) {
+  .shop-toolbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-block: 0.4rem;
+  }
+  .shop-toolbar__count {
+    grid-column: auto;
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 819px) {
+  .shop-rail {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+}

@@ -89,7 +89,7 @@ export function StepBar({
             <span className="atelier-steps__num" aria-hidden="true">
               {done ? <Check size={11} strokeWidth={3.5} /> : i + 1}
             </span>
-            <span className="relative">{stepLabel(id, config)}</span>
+            <span className="atelier-steps__label relative">{stepLabel(id, config)}</span>
             {flagged === id && !selected && (
               <span className="atelier-steps__flag">
                 <span className="sr-only">(are nevoie de o ajustare)</span>
