@@ -1006,16 +1006,20 @@
 }
 @media (max-width: 420px) {
   /* big enough for a finger (simulator review 13.12: 14 pt dots were too small); a long row wraps */
+  /* six dots on one line in a two-column grid card (a lone sixth dot on a second row looked messy) */
+  .shop-card__swatches {
+    flex-wrap: nowrap;
+  }
   .shop-card__dot {
-    width: 1.9rem;
+    width: 1.7rem;
   }
   .shop-card__ring {
-    width: 1.65rem;
-    height: 1.65rem;
+    width: 1.55rem;
+    height: 1.55rem;
   }
   .shop-card__dot .shop-swatch {
-    width: 19px !important;
-    height: 19px !important;
+    width: 18px !important;
+    height: 18px !important;
   }
   .shop-card__more {
     display: none;
