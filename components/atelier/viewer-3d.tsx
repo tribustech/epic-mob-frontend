@@ -420,7 +420,8 @@ function viewFor(v: FitInput) {
     const tan = Math.tan(THREE.MathUtils.degToRad(VIEW_FOV) / 2);
     // `span` metres of the front fill the free height (and must fit the width of a narrow canvas)
     // a tall pane (desktop) would otherwise show only wood: step back so the handle stays in context
-    const span = v.focus.span * (v.aspect < 1.4 ? 1.7 : 1);
+    // a short wide strip (phone) zoomed so close the kitchen was not recognisable (simulator review 13.12): step back there too
+    const span = v.focus.span * (v.aspect < 1.4 ? 1.7 : 1.6);
     const dist = Math.max(span / 2 / (tan * fillY), (span * 0.8) / 2 / (tan * Math.max(v.aspect, 0.2)));
     const target = new THREE.Vector3(...v.focus.point);
     return { target, position: target.clone().addScaledVector(dir, dist), dist };

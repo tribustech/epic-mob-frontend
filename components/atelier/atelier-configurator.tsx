@@ -377,6 +377,14 @@ export function AtelierConfigurator({ catalog }: { catalog: AtelierCatalog }) {
   useEffect(() => {
     stepNow.current = step;
   }, [step]);
+  /** phones: the page back to where the step starts (right under the pinned viewer and step bar) */
+  const toStepTop = useCallback(() => {
+    const app = appRef.current;
+    if (!app || window.matchMedia(TWO_PANE).matches) return;
+    const header = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
+    const top = app.getBoundingClientRect().top + window.scrollY - header;
+    if (window.scrollY > top + 1) window.scrollTo({ top, behavior: "instant" });
+  }, []);
   const showStep = useCallback((next: StepId) => {
     dispatch({ type: "step", step: next });
     setIssuesOpen(false);
@@ -386,13 +394,10 @@ export function AtelierConfigurator({ catalog }: { catalog: AtelierCatalog }) {
     if (next === "usi") setUsiPart("doors");
     // start the new step from its top: the panel's own scroll (desktop) or the page (mobile)
     scrollRef.current?.scrollTo({ top: 0 });
-    const app = appRef.current;
-    if (app && !window.matchMedia(TWO_PANE).matches) {
-      const header = document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 0;
-      const top = app.getBoundingClientRect().top + window.scrollY - header;
-      if (window.scrollY > top) window.scrollTo({ top });
-    }
-  }, []);
+    toStepTop();
+    // once more after the old step has faded out and the new one is in (Safari keeps the old offset)
+    window.setTimeout(toStepTop, 220);
+  }, [toStepTop]);
   /** a section a „Modifică" link asked for: scrolled into view and highlighted once the step is on screen */
   const [focus, setFocus] = useState<{ anchor: string; n: number } | null>(null);
   const goTo = useCallback(

@@ -5,7 +5,7 @@ import { roomCategories } from "@/lib/site-data";
 export function WarmCategories() {
   return (
     <section className="bg-cream">
-      <div className="section-shell py-20 sm:py-24">
+      <div className="section-shell py-12 sm:py-24">
         <div className="mx-auto max-w-2xl text-center">
           <p className="eyebrow-warm">Ce mobilăm</p>
           <h2 className="display-font mt-4 text-4xl leading-tight text-espresso sm:text-5xl">
@@ -13,7 +13,7 @@ export function WarmCategories() {
           </h2>
         </div>
 
-        <ul className="mt-14 grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="mt-8 sm:mt-14 grid grid-cols-3 gap-x-4 gap-y-8 sm:gap-y-12 lg:grid-cols-6">
           {roomCategories.map((room) => (
             <li key={room.label}>
               <Link

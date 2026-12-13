@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 export function WarmFinalCta() {
   return (
     <section className="bg-espresso">
-      <div className="section-shell py-24 text-center sm:py-28">
+      <div className="section-shell py-16 text-center sm:py-28">
         <p className="eyebrow-warm">Următorul pas</p>
         <h2 className="display-font mx-auto mt-5 max-w-3xl text-[clamp(2.5rem,5vw,4rem)] leading-[1.05] text-cream">
           Gata să-ți vezi camera?

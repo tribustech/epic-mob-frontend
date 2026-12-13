@@ -6787,3 +6787,131 @@ a.atelier-share__btn--wa {
   font-size: 1.02rem;
   font-weight: 650;
 }
+
+/* ── atelier on phones, round 4 (iPhone simulator review 13.12.2026): the choices got only ~35% of the
+   screen. Slimmer site header, a shorter 3D view, no second sticky bar, readable price. ── */
+@media (max-width: 1023px) and (min-height: 560px) {
+  body:has(.atelier-app) {
+    --site-header-height: 3.5rem;
+  }
+
+  body:has(.atelier-app) .site-header__logo-image {
+    height: 2.4rem;
+    width: auto;
+  }
+
+  .atelier-page {
+    --at-viewer-h: clamp(9.5rem, 25svh, 13rem);
+  }
+
+  .atelier-app[data-step="interior"],
+  .atelier-app[data-step="usi"] {
+    --at-viewer-h: clamp(10.5rem, 28svh, 15rem);
+  }
+
+  /* „Uși / Corp / Blat" scroll with the colours instead of eating another strip of the screen */
+  .atelier-parts {
+    position: static;
+  }
+
+  /* while typing in the request form: the bars let go so the keyboard does not push them over the fields */
+  .atelier-app:has(.atelier-form input:focus, .atelier-form textarea:focus) .atelier-foot,
+  .atelier-app:has(.atelier-form input:focus, .atelier-form textarea:focus) .atelier-app__viewer,
+  .atelier-app:has(.atelier-form input:focus, .atelier-form textarea:focus) .atelier-app__head {
+    position: relative;
+    top: auto;
+  }
+}
+
+/* the step bar scrolls sideways: a soft fade on the edge says there is more */
+.atelier-steps {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+}
+
+.atelier-steps[data-at-end="true"] {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* the display serif draws „1" like „I" (11.605 read as II.605): prices in the plain sans, lining figures */
+.atelier-price__value,
+.atelier-summary__price {
+  font-family: inherit;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.atelier-app__scroll {
+  overflow-anchor: none;
+}
+
+/* ── home on phones, round 4 (iPhone simulator review 13.12.2026) ── */
+.warm-tabbar {
+  transition: transform 0.25s ease;
+}
+
+.warm-tabbar.is-hidden {
+  transform: translateY(110%);
+}
+
+@media (max-width: 1023px) {
+  /* the last footer line (CUI, Reg. Com.) clears the bottom bar */
+  body:has(.warm-tabbar) .warm-footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* „Parcursul unui proiect": on a phone one step filled a whole screen; a short list reads better */
+@media (max-width: 639px) {
+  .warm-journey__inner {
+    overflow: visible;
+    padding-block: 3rem;
+    gap: 1.5rem;
+  }
+
+  .warm-journey__nav,
+  .warm-journey__track {
+    display: none;
+  }
+
+  .warm-journey__cards {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.1rem;
+    overflow: visible;
+    padding: 0 1.5rem;
+    scroll-snap-type: none;
+    cursor: default;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .warm-journey__card {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: 0.9rem;
+    align-items: start;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .warm-journey__icon {
+    grid-row: span 3;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .warm-journey__card h3 {
+    margin-top: 0;
+    font-size: 1.2rem;
+  }
+
+  .warm-journey__card .warm-journey__desc {
+    margin-top: 0.15rem;
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import type { AtelierConfig } from "@/lib/atelier/types";
@@ -20,6 +20,16 @@ export function StepBar({
   flagged: StepId | null;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
+  /** scrolled all the way right (or nothing to scroll): no fade on the edge */
+  const [atEnd, setAtEnd] = useState(false);
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const check = () => setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
   const steps = stepsFor(config);
 
   useEffect(() => {
@@ -44,6 +54,11 @@ export function StepBar({
       role="tablist"
       aria-label="Pașii configuratorului"
       className="atelier-steps"
+      data-at-end={atEnd}
+      onScroll={(e) => {
+        const el = e.currentTarget;
+        setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+      }}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") move(1);
         else if (e.key === "ArrowLeft") move(-1);

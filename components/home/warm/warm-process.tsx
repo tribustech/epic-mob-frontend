@@ -10,7 +10,7 @@ const steps = [
 export function WarmProcess() {
   return (
     <section className="bg-cream">
-      <div className="section-shell py-20 sm:py-24">
+      <div className="section-shell py-12 sm:py-24">
         <div className="max-w-xl">
           <p className="eyebrow-warm">Cum lucrăm</p>
           <h2 className="display-font mt-4 text-4xl leading-tight text-espresso sm:text-5xl">

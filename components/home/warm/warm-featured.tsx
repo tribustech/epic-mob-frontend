@@ -14,7 +14,7 @@ export function WarmFeatured() {
 
   return (
     <section className="bg-clay">
-      <div className="section-shell grid items-center gap-12 py-20 sm:py-24 lg:grid-cols-2 lg:gap-16">
+      <div className="section-shell grid items-center gap-12 py-12 sm:py-24 lg:grid-cols-2 lg:gap-16">
         <div className="relative order-last aspect-[4/3] overflow-hidden rounded-[2rem] shadow-[var(--shadow-warm)] lg:order-first">
           <Image
             src={project.image.src}
